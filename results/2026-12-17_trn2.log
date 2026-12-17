@@ -1,0 +1,26 @@
+==============================================================================
+tensor_reduce add: summation order and the sign of zero
+versions: {"python": "3.12.3", "numpy": "2.5.5", "nki": "0.8.0+44686950052.g5b291982", "neuronx-cc": "2.29.16866.0+afdc7c06", "nrtpy": "2.36.8+bc66b3e0", "libnrt": "libnrt.so.2.36.8.0"}
+==============================================================================
+
+device:
+   bit-equal to left to right                   : 100.00 % of rows
+   bit-equal to NumPy pairwise (np.add.reduce)  :   0.00 % of rows
+   row of -0.0 sums to np.float32(-0.0) (sign bit 1)
+
+nki.simulate:
+   bit-equal to left to right                   :   0.00 % of rows
+   bit-equal to NumPy pairwise (np.add.reduce)  : 100.00 % of rows
+   row of -0.0 sums to np.float32(0.0) (sign bit 0)
+
+compiled-program simulation:
+   bit-equal to left to right                   : 100.00 % of rows
+   bit-equal to NumPy pairwise (np.add.reduce)  :   0.00 % of rows
+   row of -0.0 sums to np.float32(-0.0) (sign bit 1)
+
+device vs nki.simulate: 127 of 127 rows differ, up to 1093632 ULP
+
+VERDICT: REPRODUCED -- device sums left to right; nki.simulate sums pairwise and loses the sign of -0.0
+2026-Dec-17 07:36:24.958391     8:8     ERROR   ENC:ncclFiniPlugin                          NCCL init error: Error opening libnccom.so, cannot use collective operations! Please set LD_LIBRARY_PATH to library location. Error: libnccom.so: cannot open shared object file: No such file or directory
+Please make sure to install correct version of aws-neuronx-collectives; for detailed installation instructions visit Neuron documentation
+
